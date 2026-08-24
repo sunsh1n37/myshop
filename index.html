@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
 
 <title>iStolo</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -179,6 +185,11 @@ button:active {
     transform: scale(.98);
 }
 
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .full-button {
     width: 100%;
 }
@@ -265,6 +276,87 @@ button:active {
 }
 
 /* =========================
+   HISTORY
+========================= */
+
+.history-item {
+    border-left: 4px solid #111;
+    background: #f7f7f7;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 9px;
+}
+
+.history-title {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.history-date {
+    color: #888;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.history-details {
+    color: #555;
+    font-size: 13px;
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.history-take {
+    border-left-color: #111;
+}
+
+.history-payment {
+    border-left-color: #16803c;
+}
+
+.history-stock {
+    border-left-color: #555;
+}
+
+.history-stocktake {
+    border-left-color: #c88719;
+}
+
+.history-empty {
+    text-align: center;
+    color: #888;
+    padding: 15px 5px;
+    font-size: 14px;
+}
+
+.history-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* =========================
+   BACKUP
+========================= */
+
+.backup-note {
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.backup-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.file-input {
+    display: none;
+}
+
+/* =========================
    MODALS
 ========================= */
 
@@ -285,6 +377,8 @@ button:active {
     background: white;
     border-radius: 18px;
     padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .modal-box h2 {
@@ -314,223 +408,317 @@ footer {
     font-size: 12px;
     padding: 20px;
 }
+
 </style>
+
 </head>
 
 <body>
 
 <header>
+
     <h1>iStolo</h1>
-    <p>Stock. Debtors. Payments.</p>
+
+    <p>
+        Stock. Debtors. Payments.
+    </p>
+
 </header>
+
 
 <div class="container">
 
-    <!-- =====================
-         STOCK
-    ====================== -->
 
-    <div class="card stock-card">
+<!-- =====================
+     STOCK
+====================== -->
 
-        <div class="stock-title">
-            🚬 CURRENT STOCK
-        </div>
+<div class="card stock-card">
 
-        <div
-            class="stock-number"
-            id="stockNumber"
-        >
-            0
-        </div>
+    <div class="stock-title">
+        🚬 CURRENT STOCK
+    </div>
 
-        <div class="stock-label">
-            cigarettes left
-        </div>
+    <div
+        class="stock-number"
+        id="stockNumber"
+    >
+        0
+    </div>
 
-        <div
-            class="stock-breakdown"
-            id="stockBreakdown"
-        >
-            0 packs
-        </div>
+    <div class="stock-label">
+        cigarettes left
+    </div>
 
-        <div
-            class="restock-warning"
-            id="restockWarning"
-        >
-            🚨 RESTOCK
-            <br>
-            <span id="restockText"></span>
-        </div>
+    <div
+        class="stock-breakdown"
+        id="stockBreakdown"
+    >
+        0 packs
+    </div>
 
-        <div class="stock-actions">
+    <div
+        class="restock-warning"
+        id="restockWarning"
+    >
 
-            <button
-                onclick="addPack()"
-            >
-                + Add Pack
-            </button>
+        🚨 RESTOCK
 
-            <button
-                class="grey"
-                onclick="openRemoveStockModal()"
-            >
-                − Remove
-            </button>
+        <br>
 
-        </div>
+        <span id="restockText"></span>
+
+    </div>
+
+    <div class="stock-actions">
 
         <button
-            class="full-button light"
-            style="margin-top:8px;"
-            onclick="openStockTakeModal()"
+            onclick="addPack()"
         >
-            📋 Stock Take
+            + Add Pack
+        </button>
+
+        <button
+            class="grey"
+            onclick="openRemoveStockModal()"
+        >
+            − Remove
         </button>
 
     </div>
 
+    <button
+        class="full-button light"
+        style="margin-top:8px;"
+        onclick="openStockTakeModal()"
+    >
+        📋 Stock Take
+    </button>
 
-    <!-- =====================
-         SUMMARY
-    ====================== -->
+</div>
 
-    <div class="card">
 
-        <h2>💰 Money</h2>
+<!-- =====================
+     SUMMARY
+====================== -->
 
-        <div class="summary">
+<div class="card">
 
-            <div class="stat important">
+    <h2>💰 Money</h2>
 
-                <span>
-                    Still owed
-                </span>
+    <div class="summary">
 
-                <strong id="totalOwed">
-                    R0.00
-                </strong>
+        <div class="stat important">
 
-            </div>
+            <span>
+                Still owed
+            </span>
 
-            <div class="stat">
+            <strong id="totalOwed">
+                R0.00
+            </strong>
 
-                <span>
-                    Collected
-                </span>
+        </div>
 
-                <strong id="totalPaid">
-                    R0.00
-                </strong>
+        <div class="stat">
 
-            </div>
+            <span>
+                Collected
+            </span>
 
-            <div class="stat">
+            <strong id="totalPaid">
+                R0.00
+            </strong>
 
-                <span>
-                    Cigarettes given
-                </span>
+        </div>
 
-                <strong id="totalTaken">
-                    0
-                </strong>
+        <div class="stat">
 
-            </div>
+            <span>
+                Cigarettes given
+            </span>
 
-            <div class="stat">
+            <strong id="totalTaken">
+                0
+            </strong>
 
-                <span>
-                    People owing
-                </span>
+        </div>
 
-                <strong id="debtorCount">
-                    0
-                </strong>
+        <div class="stat">
 
-            </div>
+            <span>
+                People owing
+            </span>
+
+            <strong id="debtorCount">
+                0
+            </strong>
 
         </div>
 
     </div>
 
+</div>
 
-    <!-- =====================
-         RECORD SALE / CREDIT
-    ====================== -->
 
-    <div class="card">
+<!-- =====================
+     RECORD TAKE
+====================== -->
 
-        <h2>🚬 Record Take</h2>
+<div class="card">
 
-        <label>
-            Who took them?
-        </label>
+    <h2>🚬 Record Take</h2>
 
-        <input
-            type="text"
-            id="personName"
-            placeholder="e.g. Thandi"
-        >
+    <label>
+        Who took them?
+    </label>
 
-        <label>
-            How many cigarettes?
-        </label>
+    <input
+        type="text"
+        id="personName"
+        placeholder="e.g. Thandi"
+    >
 
-        <input
-            type="number"
-            id="quantity"
-            min="1"
-            step="1"
-            placeholder="e.g. 5"
-        >
+    <label>
+        How many cigarettes?
+    </label>
+
+    <input
+        type="number"
+        id="quantity"
+        min="1"
+        step="1"
+        placeholder="e.g. 5"
+    >
+
+    <button
+        class="full-button"
+        onclick="recordTake()"
+    >
+        Record Take
+    </button>
+
+    <p
+        style="
+            font-size:12px;
+            color:#888;
+            margin:10px 0 0;
+        "
+    >
+        R1.50 per cigarette
+    </p>
+
+</div>
+
+
+<!-- =====================
+     DEBTORS
+====================== -->
+
+<div class="card">
+
+    <h2>👥 Debtors</h2>
+
+    <div id="debtorsList"></div>
+
+</div>
+
+
+<!-- =====================
+     HISTORY
+====================== -->
+
+<div class="card">
+
+    <h2>📜 History</h2>
+
+    <div id="historyList"></div>
+
+    <div class="history-actions">
 
         <button
-            class="full-button"
-            onclick="recordTake()"
+            class="light"
+            onclick="showAllHistory()"
         >
-            Record Take
+            View All
         </button>
-
-        <p
-            style="
-                font-size:12px;
-                color:#888;
-                margin:10px 0 0;
-            "
-        >
-            R1.50 per cigarette
-        </p>
-
-    </div>
-
-
-    <!-- =====================
-         DEBTORS
-    ====================== -->
-
-    <div class="card">
-
-        <h2>👥 Debtors</h2>
-
-        <div id="debtorsList"></div>
-
-    </div>
-
-
-    <!-- =====================
-         RESET
-    ====================== -->
-
-    <div class="card">
 
         <button
-            class="red full-button small"
-            onclick="resetEverything()"
+            class="light"
+            onclick="clearHistory()"
         >
-            Reset All Data
+            Clear History
         </button>
 
     </div>
+
+</div>
+
+
+<!-- =====================
+     BACKUP
+====================== -->
+
+<div class="card">
+
+    <h2>💾 Backup & Transfer</h2>
+
+    <div class="backup-note">
+
+        Your data lives on this device.
+        Export a backup before changing phones,
+        browsers or versions.
+
+        <br><br>
+
+        You can export your Acode data here,
+        then import it into your deployed iStolo.
+
+    </div>
+
+    <div class="backup-buttons">
+
+        <button
+            onclick="exportBackup()"
+        >
+            💾 Export
+        </button>
+
+        <button
+            class="green"
+            onclick="document.getElementById('backupFile').click()"
+        >
+            📥 Import
+        </button>
+
+    </div>
+
+    <input
+        type="file"
+        id="backupFile"
+        class="file-input"
+        accept=".json,application/json"
+        onchange="importBackup(event)"
+    >
+
+</div>
+
+
+<!-- =====================
+     RESET
+====================== -->
+
+<div class="card">
+
+    <button
+        class="red full-button small"
+        onclick="resetEverything()"
+    >
+        Reset All Data
+    </button>
+
+</div>
+
 
 </div>
 
@@ -551,7 +739,9 @@ footer {
 
     <div class="modal-box">
 
-        <h2>💰 Record Payment</h2>
+        <h2>
+            💰 Record Payment
+        </h2>
 
         <div
             class="modal-info"
@@ -600,7 +790,9 @@ footer {
 
     <div class="modal-box">
 
-        <h2>🚬 Took More</h2>
+        <h2>
+            🚬 Took More
+        </h2>
 
         <div
             class="modal-info"
@@ -649,7 +841,9 @@ footer {
 
     <div class="modal-box">
 
-        <h2>📋 Stock Take</h2>
+        <h2>
+            📋 Stock Take
+        </h2>
 
         <div class="modal-info">
 
@@ -708,11 +902,15 @@ footer {
 
     <div class="modal-box">
 
-        <h2>− Remove Stock</h2>
+        <h2>
+            − Remove Stock
+        </h2>
 
         <div class="modal-info">
+
             Use this when cigarettes leave your stock
             but aren't being added to a debtor.
+
         </div>
 
         <label>
@@ -746,6 +944,35 @@ footer {
 </div>
 
 
+<!-- =========================
+     ALL HISTORY MODAL
+========================= -->
+
+<div
+    class="modal"
+    id="historyModal"
+>
+
+    <div class="modal-box">
+
+        <h2>
+            📜 Full History
+        </h2>
+
+        <div id="fullHistoryList"></div>
+
+        <button
+            class="cancel"
+            onclick="closeHistoryModal()"
+        >
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+
 <script>
 
 /* =====================================
@@ -760,8 +987,20 @@ const RESTOCK_LEVEL = 20;
 
 
 /* =====================================
-   DATA
+   LOAD EXISTING DATA
 ===================================== */
+
+/*
+    IMPORTANT:
+
+    This uses the EXACT SAME storage key
+    as your old Acode version:
+
+        personalIstolo
+
+    Therefore your existing data remains
+    compatible.
+*/
 
 let data =
     JSON.parse(
@@ -773,7 +1012,59 @@ let data =
     };
 
 
+/*
+    Upgrade old data safely.
+
+    If your old version has no history,
+    we simply add an empty history array.
+
+    NOTHING ELSE IS DELETED.
+*/
+
+if (!Array.isArray(data.people)) {
+
+    data.people = [];
+
+}
+
+if (!Array.isArray(data.history)) {
+
+    data.history = [];
+
+}
+
+
+/*
+    Make sure old people have all
+    required properties.
+*/
+
+data.people.forEach(person => {
+
+    if (typeof person.taken !== "number") {
+
+        person.taken = 0;
+
+    }
+
+    if (typeof person.owed !== "number") {
+
+        person.owed = 0;
+
+    }
+
+    if (typeof person.paid !== "number") {
+
+        person.paid = 0;
+
+    }
+
+});
+
+
 let selectedPersonId = null;
+
+let showingAllHistory = false;
 
 
 /* =====================================
@@ -803,12 +1094,96 @@ function money(amount) {
 
 
 /* =====================================
+   DATE
+===================================== */
+
+function formatDate(dateString) {
+
+    const date =
+        new Date(dateString);
+
+    return date.toLocaleString(
+        "en-ZA",
+        {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+
+}
+
+
+/* =====================================
+   ADD HISTORY
+===================================== */
+
+function addHistory(
+    type,
+    title,
+    details
+) {
+
+    if (!Array.isArray(data.history)) {
+
+        data.history = [];
+
+    }
+
+
+    data.history.unshift({
+
+        id: Date.now() +
+            Math.random(),
+
+        type: type,
+
+        title: title,
+
+        details: details,
+
+        date: new Date().toISOString()
+
+    });
+
+
+    /*
+       Keep history manageable.
+
+       The latest 500 records are kept.
+    */
+
+    if (data.history.length > 500) {
+
+        data.history =
+            data.history.slice(0, 500);
+
+    }
+
+}
+
+
+/* =====================================
    ADD PACK
 ===================================== */
 
 function addPack() {
 
     data.stock += PACK_SIZE;
+
+
+    addHistory(
+
+        "stock",
+
+        "📦 Pack added",
+
+        `Added ${PACK_SIZE} cigarettes. Stock is now ${data.stock}.`
+
+    );
+
 
     saveData();
 
@@ -828,6 +1203,7 @@ function recordTake() {
             .getElementById("personName")
             .value
             .trim();
+
 
     const quantity =
         parseInt(
@@ -861,13 +1237,6 @@ function recordTake() {
 
     }
 
-
-    /*
-       VERY IMPORTANT:
-
-       Nobody can take more cigarettes
-       than the actual stock available.
-    */
 
     if (quantity > data.stock) {
 
@@ -909,26 +1278,30 @@ function recordTake() {
     }
 
 
-    /*
-       Add cigarettes to their account.
-    */
-
     person.taken += quantity;
 
     person.owed +=
         quantity * PRICE;
 
 
-    /*
-       Remove cigarettes from physical stock.
-    */
-
     data.stock -= quantity;
+
+
+    addHistory(
+
+        "take",
+
+        `🚬 ${person.name} took cigarettes`,
+
+        `${quantity} cigarette${quantity === 1 ? "" : "s"} • ${money(quantity * PRICE)} added to their balance. Stock: ${data.stock}.`
+
+    );
 
 
     document
         .getElementById("personName")
         .value = "";
+
 
     document
         .getElementById("quantity")
@@ -1052,6 +1425,17 @@ function recordPayment() {
     person.paid += amount;
 
 
+    addHistory(
+
+        "payment",
+
+        `💰 ${person.name} paid`,
+
+        `${money(amount)} paid. Remaining balance: ${money(person.owed - person.paid)}.`
+
+    );
+
+
     saveData();
 
     render();
@@ -1168,6 +1552,17 @@ function recordMore() {
     data.stock -= quantity;
 
 
+    addHistory(
+
+        "take",
+
+        `🚬 ${person.name} took more`,
+
+        `${quantity} cigarette${quantity === 1 ? "" : "s"} • ${money(quantity * PRICE)} added. Stock: ${data.stock}.`
+
+    );
+
+
     saveData();
 
     render();
@@ -1234,7 +1629,47 @@ function saveStockTake() {
     }
 
 
+    const oldStock =
+        data.stock;
+
+
+    const difference =
+        actual - oldStock;
+
+
     data.stock = actual;
+
+
+    let details;
+
+
+    if (difference === 0) {
+
+        details =
+            `Stock counted: ${actual}. No difference.`;
+
+    } else if (difference > 0) {
+
+        details =
+            `Counted ${actual}. Added ${difference} cigarettes to match physical stock.`;
+
+    } else {
+
+        details =
+            `Counted ${actual}. Removed ${Math.abs(difference)} cigarettes to match physical stock.`;
+
+    }
+
+
+    addHistory(
+
+        "stocktake",
+
+        "📋 Stock Take",
+
+        details
+
+    );
 
 
     saveData();
@@ -1311,6 +1746,17 @@ function removeStock() {
     data.stock -= quantity;
 
 
+    addHistory(
+
+        "stock",
+
+        "➖ Stock removed",
+
+        `${quantity} cigarette${quantity === 1 ? "" : "s"} removed. Stock is now ${data.stock}.`
+
+    );
+
+
     saveData();
 
     render();
@@ -1353,6 +1799,491 @@ function deletePerson(id) {
     saveData();
 
     render();
+
+}
+
+
+/* =====================================
+   HISTORY DISPLAY
+===================================== */
+
+function renderHistory() {
+
+    const list =
+        document
+            .getElementById(
+                "historyList"
+            );
+
+
+    if (
+        !data.history ||
+        data.history.length === 0
+    ) {
+
+        list.innerHTML =
+            `
+            <div class="history-empty">
+                No history yet.
+            </div>
+            `;
+
+        return;
+
+    }
+
+
+    const records =
+        showingAllHistory
+        ? data.history
+        : data.history.slice(0, 8);
+
+
+    list.innerHTML =
+        records
+            .map(item => {
+
+                const typeClass =
+                    "history-" +
+                    item.type;
+
+
+                return `
+
+                <div class="
+                    history-item
+                    ${typeClass}
+                ">
+
+                    <div class="history-title">
+                        ${escapeHtml(item.title)}
+                    </div>
+
+                    <div class="history-details">
+                        ${escapeHtml(item.details)}
+                    </div>
+
+                    <div class="history-date">
+                        ${formatDate(item.date)}
+                    </div>
+
+                </div>
+
+                `;
+
+            })
+            .join("");
+
+}
+
+
+function showAllHistory() {
+
+    showingAllHistory = true;
+
+    document
+        .getElementById(
+            "fullHistoryList"
+        )
+        .innerHTML =
+            buildHistoryHTML(
+                data.history
+            );
+
+
+    document
+        .getElementById(
+            "historyModal"
+        )
+        .style.display = "flex";
+
+}
+
+
+function buildHistoryHTML(records) {
+
+    if (
+        !records ||
+        records.length === 0
+    ) {
+
+        return `
+            <div class="history-empty">
+                No history yet.
+            </div>
+        `;
+
+    }
+
+
+    return records
+        .map(item => {
+
+            const typeClass =
+                "history-" +
+                item.type;
+
+
+            return `
+
+            <div class="
+                history-item
+                ${typeClass}
+            ">
+
+                <div class="history-title">
+                    ${escapeHtml(item.title)}
+                </div>
+
+                <div class="history-details">
+                    ${escapeHtml(item.details)}
+                </div>
+
+                <div class="history-date">
+                    ${formatDate(item.date)}
+                </div>
+
+            </div>
+
+            `;
+
+        })
+        .join("");
+
+}
+
+
+function closeHistoryModal() {
+
+    document
+        .getElementById(
+            "historyModal"
+        )
+        .style.display = "none";
+
+}
+
+
+/* =====================================
+   CLEAR HISTORY
+===================================== */
+
+function clearHistory() {
+
+    if (
+        !data.history ||
+        data.history.length === 0
+    ) {
+
+        alert(
+            "There is no history to clear."
+        );
+
+        return;
+
+    }
+
+
+    const confirmed =
+        confirm(
+            "Clear transaction history? Your current stock and debtor balances will NOT be deleted."
+        );
+
+
+    if (!confirmed) return;
+
+
+    data.history = [];
+
+
+    showingAllHistory = false;
+
+
+    saveData();
+
+    render();
+
+}
+
+
+/* =====================================
+   EXPORT BACKUP
+===================================== */
+
+function exportBackup() {
+
+    /*
+       Make sure latest data is saved first.
+    */
+
+    saveData();
+
+
+    const backup = {
+
+        app: "iStolo",
+
+        version: 2,
+
+        exportedAt:
+            new Date().toISOString(),
+
+        data: data
+
+    };
+
+
+    const json =
+        JSON.stringify(
+            backup,
+            null,
+            2
+        );
+
+
+    const blob =
+        new Blob(
+            [json],
+            {
+                type:
+                    "application/json"
+            }
+        );
+
+
+    const url =
+        URL.createObjectURL(blob);
+
+
+    const link =
+        document.createElement("a");
+
+
+    const date =
+        new Date()
+            .toISOString()
+            .slice(0,10);
+
+
+    link.href = url;
+
+
+    link.download =
+        `iStolo-backup-${date}.json`;
+
+
+    document
+        .body
+        .appendChild(link);
+
+
+    link.click();
+
+
+    link.remove();
+
+
+    URL.revokeObjectURL(url);
+
+
+    alert(
+        "Backup exported successfully. Keep this file somewhere safe."
+    );
+
+}
+
+
+/* =====================================
+   IMPORT BACKUP
+===================================== */
+
+function importBackup(event) {
+
+    const file =
+        event.target.files[0];
+
+
+    if (!file) return;
+
+
+    const reader =
+        new FileReader();
+
+
+    reader.onload =
+        function(e) {
+
+            try {
+
+                const imported =
+                    JSON.parse(
+                        e.target.result
+                    );
+
+
+                /*
+                   Support both:
+
+                   New backup format:
+                   {
+                       app,
+                       version,
+                       data
+                   }
+
+                   And direct data exports.
+                */
+
+                let importedData;
+
+
+                if (
+                    imported &&
+                    imported.data
+                ) {
+
+                    importedData =
+                        imported.data;
+
+                } else {
+
+                    importedData =
+                        imported;
+
+                }
+
+
+                if (
+                    !importedData ||
+                    typeof importedData !==
+                    "object"
+                ) {
+
+                    throw new Error(
+                        "Invalid backup."
+                    );
+
+                }
+
+
+                if (
+                    !Array.isArray(
+                        importedData.people
+                    )
+                ) {
+
+                    throw new Error(
+                        "This does not look like an iStolo backup."
+                    );
+
+                }
+
+
+                /*
+                   Preserve the imported data.
+                */
+
+                if (
+                    typeof importedData.stock !==
+                    "number"
+                ) {
+
+                    importedData.stock = 0;
+
+                }
+
+
+                if (
+                    !Array.isArray(
+                        importedData.history
+                    )
+                ) {
+
+                    importedData.history = [];
+
+                }
+
+
+                importedData.people.forEach(
+                    person => {
+
+                        if (
+                            typeof person.taken !==
+                            "number"
+                        ) {
+
+                            person.taken = 0;
+
+                        }
+
+                        if (
+                            typeof person.owed !==
+                            "number"
+                        ) {
+
+                            person.owed = 0;
+
+                        }
+
+                        if (
+                            typeof person.paid !==
+                            "number"
+                        ) {
+
+                            person.paid = 0;
+
+                        }
+
+                    }
+                );
+
+
+                const confirmed =
+                    confirm(
+                        "Import this backup? Your current iStolo data on this device will be replaced by the backup."
+                    );
+
+
+                if (!confirmed) {
+
+                    event.target.value = "";
+
+                    return;
+
+                }
+
+
+                data =
+                    importedData;
+
+
+                saveData();
+
+                render();
+
+
+                alert(
+                    "Backup imported successfully! Your iStolo data is back. 🎉"
+                );
+
+
+            } catch(error) {
+
+                alert(
+                    "Could not import this file. Please choose a valid iStolo backup."
+                );
+
+                console.error(error);
+
+            }
+
+
+            event.target.value = "";
+
+        };
+
+
+    reader.readAsText(file);
 
 }
 
@@ -1407,7 +2338,9 @@ function render() {
 
     const warning =
         document
-            .getElementById("restockWarning");
+            .getElementById(
+                "restockWarning"
+            );
 
 
     if (
@@ -1418,7 +2351,9 @@ function render() {
 
 
         document
-            .getElementById("restockText")
+            .getElementById(
+                "restockText"
+            )
             .textContent =
                 `Only ${data.stock} cigarette${data.stock === 1 ? "" : "s"} left — time to restock.`;
 
@@ -1435,10 +2370,14 @@ function render() {
 
     const list =
         document
-            .getElementById("debtorsList");
+            .getElementById(
+                "debtorsList"
+            );
 
 
-    if (data.people.length === 0) {
+    if (
+        data.people.length === 0
+    ) {
 
         list.innerHTML =
             `
@@ -1448,10 +2387,6 @@ function render() {
             `;
 
     } else {
-
-        /*
-           Highest outstanding balance first.
-        */
 
         const sorted =
             [...data.people].sort(
@@ -1648,6 +2583,13 @@ function render() {
         .textContent =
             debtorCount;
 
+
+    /*
+       HISTORY
+    */
+
+    renderHistory();
+
 }
 
 
@@ -1658,11 +2600,26 @@ function render() {
 function escapeHtml(text) {
 
     return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
 
 }
 
@@ -1677,7 +2634,9 @@ document
         "click",
         function(event) {
 
-            if (event.target === this) {
+            if (
+                event.target === this
+            ) {
 
                 closePaymentModal();
 
@@ -1693,7 +2652,9 @@ document
         "click",
         function(event) {
 
-            if (event.target === this) {
+            if (
+                event.target === this
+            ) {
 
                 closeMoreModal();
 
@@ -1709,7 +2670,9 @@ document
         "click",
         function(event) {
 
-            if (event.target === this) {
+            if (
+                event.target === this
+            ) {
 
                 closeStockTakeModal();
 
@@ -1725,9 +2688,29 @@ document
         "click",
         function(event) {
 
-            if (event.target === this) {
+            if (
+                event.target === this
+            ) {
 
                 closeRemoveStockModal();
+
+            }
+
+        }
+    );
+
+
+document
+    .getElementById("historyModal")
+    .addEventListener(
+        "click",
+        function(event) {
+
+            if (
+                event.target === this
+            ) {
+
+                closeHistoryModal();
 
             }
 
@@ -1743,7 +2726,7 @@ function resetEverything() {
 
     const confirmed =
         confirm(
-            "This will delete ALL stock and debtor information. Continue?"
+            "This will delete ALL stock, debtor information AND history. Continue?"
         );
 
 
@@ -1759,7 +2742,9 @@ function resetEverything() {
 
         stock: 0,
 
-        people: []
+        people: [],
+
+        history: []
 
     };
 
@@ -1772,6 +2757,8 @@ function resetEverything() {
 /* =====================================
    START
 ===================================== */
+
+saveData();
 
 render();
 
