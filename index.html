@@ -350,10 +350,30 @@ button:disabled {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    margin-bottom: 8px;
+}
+
+.backup-buttons:last-child {
+    margin-bottom: 0;
 }
 
 .file-input {
     display: none;
+}
+
+.backup-status {
+    display: none;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 10px;
+    background: #eef8f1;
+    color: #16803c;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.backup-status.show {
+    display: block;
 }
 
 /* =========================
@@ -414,6 +434,7 @@ footer {
 </head>
 
 <body>
+
 
 <header>
 
@@ -665,41 +686,72 @@ footer {
 
     <div class="backup-note">
 
-        Your data lives on this device.
-        Export a backup before changing phones,
-        browsers or versions.
+        Your iStolo data is stored on this device.
 
         <br><br>
 
-        You can export your Acode data here,
-        then import it into your deployed iStolo.
+        Use <strong>Share Backup</strong> to send
+        your backup to Google Drive, Files,
+        WhatsApp or another safe place.
+
+        <br><br>
+
+        Then use <strong>Import Backup</strong>
+        on your deployed iStolo to restore it.
 
     </div>
+
 
     <div class="backup-buttons">
 
         <button
-            onclick="exportBackup()"
+            onclick="shareBackup()"
         >
-            💾 Export
+            📤 Share Backup
         </button>
+
+        <button
+            class="light"
+            onclick="copyBackup()"
+        >
+            📋 Copy Backup
+        </button>
+
+    </div>
+
+
+    <div class="backup-buttons">
 
         <button
             class="green"
             onclick="document.getElementById('backupFile').click()"
         >
-            📥 Import
+            📥 Import Backup
+        </button>
+
+        <button
+            class="light"
+            onclick="verifyData()"
+        >
+            🔍 Check Data
         </button>
 
     </div>
+
 
     <input
         type="file"
         id="backupFile"
         class="file-input"
-        accept=".json,application/json"
+        accept=".json,application/json,.txt,text/plain"
         onchange="importBackup(event)"
     >
+
+
+    <div
+        class="backup-status"
+        id="backupStatus"
+    ></div>
 
 </div>
 
@@ -990,18 +1042,6 @@ const RESTOCK_LEVEL = 20;
    LOAD EXISTING DATA
 ===================================== */
 
-/*
-    IMPORTANT:
-
-    This uses the EXACT SAME storage key
-    as your old Acode version:
-
-        personalIstolo
-
-    Therefore your existing data remains
-    compatible.
-*/
-
 let data =
     JSON.parse(
         localStorage.getItem("personalIstolo")
@@ -1013,19 +1053,36 @@ let data =
 
 
 /*
-    Upgrade old data safely.
+    IMPORTANT:
 
-    If your old version has no history,
-    we simply add an empty history array.
+    This is an upgrade.
 
-    NOTHING ELSE IS DELETED.
+    Existing old Acode data is preserved.
 */
+
+if (!data || typeof data !== "object") {
+
+    data = {
+        stock: 0,
+        people: []
+    };
+
+}
+
+
+if (typeof data.stock !== "number") {
+
+    data.stock = 0;
+
+}
+
 
 if (!Array.isArray(data.people)) {
 
     data.people = [];
 
 }
+
 
 if (!Array.isArray(data.history)) {
 
@@ -1035,11 +1092,19 @@ if (!Array.isArray(data.history)) {
 
 
 /*
-    Make sure old people have all
-    required properties.
+    Make sure every existing debtor
+    has the expected fields.
 */
 
 data.people.forEach(person => {
+
+    if (typeof person.id !== "number") {
+
+        person.id =
+            Date.now() +
+            Math.random();
+
+    }
 
     if (typeof person.taken !== "number") {
 
@@ -1063,8 +1128,6 @@ data.people.forEach(person => {
 
 
 let selectedPersonId = null;
-
-let showingAllHistory = false;
 
 
 /* =====================================
@@ -1102,6 +1165,14 @@ function formatDate(dateString) {
     const date =
         new Date(dateString);
 
+    if (
+        isNaN(date.getTime())
+    ) {
+
+        return "";
+
+    }
+
     return date.toLocaleString(
         "en-ZA",
         {
@@ -1117,7 +1188,7 @@ function formatDate(dateString) {
 
 
 /* =====================================
-   ADD HISTORY
+   HISTORY
 ===================================== */
 
 function addHistory(
@@ -1135,7 +1206,8 @@ function addHistory(
 
     data.history.unshift({
 
-        id: Date.now() +
+        id:
+            Date.now() +
             Math.random(),
 
         type: type,
@@ -1144,15 +1216,14 @@ function addHistory(
 
         details: details,
 
-        date: new Date().toISOString()
+        date:
+            new Date().toISOString()
 
     });
 
 
     /*
-       Keep history manageable.
-
-       The latest 500 records are kept.
+       Keep maximum 500 records.
     */
 
     if (data.history.length > 500) {
@@ -1261,7 +1332,9 @@ function recordTake() {
 
         person = {
 
-            id: Date.now(),
+            id:
+                Date.now() +
+                Math.random(),
 
             name: name,
 
@@ -1586,7 +1659,8 @@ function openStockTakeModal() {
 
     document
         .getElementById("actualStock")
-        .value = data.stock;
+        .value =
+            data.stock;
 
 
     document
@@ -1634,10 +1708,12 @@ function saveStockTake() {
 
 
     const difference =
-        actual - oldStock;
+        actual -
+        oldStock;
 
 
-    data.stock = actual;
+    data.stock =
+        actual;
 
 
     let details;
@@ -1646,7 +1722,7 @@ function saveStockTake() {
     if (difference === 0) {
 
         details =
-            `Stock counted: ${actual}. No difference.`;
+            `Counted ${actual}. No difference.`;
 
     } else if (difference > 0) {
 
@@ -1807,100 +1883,7 @@ function deletePerson(id) {
    HISTORY DISPLAY
 ===================================== */
 
-function renderHistory() {
-
-    const list =
-        document
-            .getElementById(
-                "historyList"
-            );
-
-
-    if (
-        !data.history ||
-        data.history.length === 0
-    ) {
-
-        list.innerHTML =
-            `
-            <div class="history-empty">
-                No history yet.
-            </div>
-            `;
-
-        return;
-
-    }
-
-
-    const records =
-        showingAllHistory
-        ? data.history
-        : data.history.slice(0, 8);
-
-
-    list.innerHTML =
-        records
-            .map(item => {
-
-                const typeClass =
-                    "history-" +
-                    item.type;
-
-
-                return `
-
-                <div class="
-                    history-item
-                    ${typeClass}
-                ">
-
-                    <div class="history-title">
-                        ${escapeHtml(item.title)}
-                    </div>
-
-                    <div class="history-details">
-                        ${escapeHtml(item.details)}
-                    </div>
-
-                    <div class="history-date">
-                        ${formatDate(item.date)}
-                    </div>
-
-                </div>
-
-                `;
-
-            })
-            .join("");
-
-}
-
-
-function showAllHistory() {
-
-    showingAllHistory = true;
-
-    document
-        .getElementById(
-            "fullHistoryList"
-        )
-        .innerHTML =
-            buildHistoryHTML(
-                data.history
-            );
-
-
-    document
-        .getElementById(
-            "historyModal"
-        )
-        .style.display = "flex";
-
-}
-
-
-function buildHistoryHTML(records) {
+function historyHTML(records) {
 
     if (
         !records ||
@@ -1953,6 +1936,44 @@ function buildHistoryHTML(records) {
 }
 
 
+function renderHistory() {
+
+    const list =
+        document
+            .getElementById(
+                "historyList"
+            );
+
+
+    list.innerHTML =
+        historyHTML(
+            data.history.slice(0, 8)
+        );
+
+}
+
+
+function showAllHistory() {
+
+    document
+        .getElementById(
+            "fullHistoryList"
+        )
+        .innerHTML =
+            historyHTML(
+                data.history
+            );
+
+
+    document
+        .getElementById(
+            "historyModal"
+        )
+        .style.display = "flex";
+
+}
+
+
 function closeHistoryModal() {
 
     document
@@ -1986,7 +2007,7 @@ function clearHistory() {
 
     const confirmed =
         confirm(
-            "Clear transaction history? Your current stock and debtor balances will NOT be deleted."
+            "Clear transaction history? Current stock and debtor balances will NOT be deleted."
         );
 
 
@@ -1994,9 +2015,6 @@ function clearHistory() {
 
 
     data.history = [];
-
-
-    showingAllHistory = false;
 
 
     saveData();
@@ -2007,13 +2025,13 @@ function clearHistory() {
 
 
 /* =====================================
-   EXPORT BACKUP
+   CREATE BACKUP TEXT
 ===================================== */
 
-function exportBackup() {
+function createBackupText() {
 
     /*
-       Make sure latest data is saved first.
+       Always save the latest state.
     */
 
     saveData();
@@ -2033,61 +2051,341 @@ function exportBackup() {
     };
 
 
+    return JSON.stringify(
+        backup,
+        null,
+        2
+    );
+
+}
+
+
+/* =====================================
+   SHARE BACKUP
+===================================== */
+
+async function shareBackup() {
+
     const json =
-        JSON.stringify(
-            backup,
-            null,
-            2
-        );
+        createBackupText();
 
 
-    const blob =
-        new Blob(
-            [json],
-            {
-                type:
-                    "application/json"
+    const filename =
+        "iStolo-backup.json";
+
+
+    /*
+       Modern Android/browser share.
+
+       We intentionally DO NOT create
+       a blob URL.
+
+       That is what caused the Acode crash.
+    */
+
+    if (
+        navigator.share
+    ) {
+
+        try {
+
+            /*
+               First try sharing as a file.
+
+               Some WebViews support this.
+            */
+
+            if (
+                navigator.canShare
+            ) {
+
+                const file =
+                    new File(
+                        [json],
+                        filename,
+                        {
+                            type:
+                                "application/json"
+                        }
+                    );
+
+
+                if (
+                    navigator.canShare(
+                        {
+                            files: [file]
+                        }
+                    )
+                ) {
+
+                    await navigator.share({
+
+                        title:
+                            "iStolo Backup",
+
+                        text:
+                            "iStolo data backup",
+
+                        files: [file]
+
+                    });
+
+
+                    showBackupStatus(
+                        "Backup shared successfully."
+                    );
+
+                    return;
+
+                }
+
             }
+
+
+            /*
+               If file sharing isn't supported,
+               share the JSON text instead.
+            */
+
+            await navigator.share({
+
+                title:
+                    "iStolo Backup",
+
+                text:
+                    json
+
+            });
+
+
+            showBackupStatus(
+                "Backup shared successfully."
+            );
+
+
+            return;
+
+        } catch(error) {
+
+            /*
+               User cancelling Share is not
+               a failure worth showing.
+            */
+
+            if (
+                error &&
+                error.name ===
+                "AbortError"
+            ) {
+
+                return;
+
+            }
+
+            console.log(
+                "Share failed:",
+                error
+            );
+
+        }
+
+    }
+
+
+    /*
+       If sharing isn't available,
+       automatically copy instead.
+    */
+
+    copyBackup();
+
+}
+
+
+/* =====================================
+   COPY BACKUP
+===================================== */
+
+async function copyBackup() {
+
+    const json =
+        createBackupText();
+
+
+    try {
+
+        if (
+            navigator.clipboard &&
+            navigator.clipboard.writeText
+        ) {
+
+            await navigator
+                .clipboard
+                .writeText(json);
+
+
+            showBackupStatus(
+                "Backup copied. Paste it somewhere safe, such as Notes or a private document."
+            );
+
+
+            return;
+
+        }
+
+    } catch(error) {
+
+        console.log(
+            "Clipboard failed:",
+            error
+        );
+
+    }
+
+
+    /*
+       Old WebView fallback.
+    */
+
+    const textarea =
+        document.createElement(
+            "textarea"
         );
 
 
-    const url =
-        URL.createObjectURL(blob);
+    textarea.value = json;
 
 
-    const link =
-        document.createElement("a");
+    textarea.style.position =
+        "fixed";
 
-
-    const date =
-        new Date()
-            .toISOString()
-            .slice(0,10);
-
-
-    link.href = url;
-
-
-    link.download =
-        `iStolo-backup-${date}.json`;
+    textarea.style.left =
+        "-9999px";
 
 
     document
         .body
-        .appendChild(link);
+        .appendChild(textarea);
 
 
-    link.click();
+    textarea.focus();
+
+    textarea.select();
 
 
-    link.remove();
+    try {
+
+        document.execCommand(
+            "copy"
+        );
 
 
-    URL.revokeObjectURL(url);
+        showBackupStatus(
+            "Backup copied. Keep the copied text somewhere safe."
+        );
+
+    } catch(error) {
+
+        /*
+           Last resort: show the backup.
+        */
+
+        prompt(
+            "Copy this entire backup and save it somewhere safe:",
+            json
+        );
+
+    }
+
+
+    textarea.remove();
+
+}
+
+
+/* =====================================
+   BACKUP STATUS
+===================================== */
+
+function showBackupStatus(message) {
+
+    const box =
+        document
+            .getElementById(
+                "backupStatus"
+            );
+
+
+    box.textContent =
+        "✅ " + message;
+
+
+    box.classList.add(
+        "show"
+    );
+
+
+    setTimeout(
+        function() {
+
+            box.classList.remove(
+                "show"
+            );
+
+        },
+        6000
+    );
+
+}
+
+
+/* =====================================
+   VERIFY DATA
+===================================== */
+
+function verifyData() {
+
+    const people =
+        data.people.length;
+
+
+    const history =
+        data.history.length;
+
+
+    let totalOwed = 0;
+
+
+    data.people.forEach(
+        person => {
+
+            totalOwed +=
+                person.owed -
+                person.paid;
+
+        }
+    );
 
 
     alert(
-        "Backup exported successfully. Keep this file somewhere safe."
+
+        "iStolo Data Check\n\n" +
+
+        "Stock: " +
+        data.stock +
+        " cigarettes\n\n" +
+
+        "People: " +
+        people +
+        "\n\n" +
+
+        "Still owed: " +
+        money(totalOwed) +
+        "\n\n" +
+
+        "History records: " +
+        history
+
     );
 
 }
@@ -2121,21 +2419,12 @@ function importBackup(event) {
                     );
 
 
-                /*
-                   Support both:
-
-                   New backup format:
-                   {
-                       app,
-                       version,
-                       data
-                   }
-
-                   And direct data exports.
-                */
-
                 let importedData;
 
+
+                /*
+                   New backup format.
+                */
 
                 if (
                     imported &&
@@ -2146,6 +2435,11 @@ function importBackup(event) {
                         imported.data;
 
                 } else {
+
+                    /*
+                       Also support direct
+                       old-style data.
+                    */
 
                     importedData =
                         imported;
@@ -2173,15 +2467,11 @@ function importBackup(event) {
                 ) {
 
                     throw new Error(
-                        "This does not look like an iStolo backup."
+                        "Not an iStolo backup."
                     );
 
                 }
 
-
-                /*
-                   Preserve the imported data.
-                */
 
                 if (
                     typeof importedData.stock !==
@@ -2240,7 +2530,11 @@ function importBackup(event) {
 
                 const confirmed =
                     confirm(
-                        "Import this backup? Your current iStolo data on this device will be replaced by the backup."
+
+                        "Import this backup?\n\n" +
+
+                        "Your current data on this device will be replaced by the backup."
+
                     );
 
 
@@ -2262,18 +2556,30 @@ function importBackup(event) {
                 render();
 
 
+                showBackupStatus(
+                    "Backup imported successfully. 🎉"
+                );
+
+
                 alert(
-                    "Backup imported successfully! Your iStolo data is back. 🎉"
+                    "Your iStolo backup has been restored."
                 );
 
 
             } catch(error) {
 
-                alert(
-                    "Could not import this file. Please choose a valid iStolo backup."
+                console.error(
+                    error
                 );
 
-                console.error(error);
+
+                alert(
+
+                    "Could not import this backup.\n\n" +
+
+                    "Please select a valid iStolo JSON backup."
+
+                );
 
             }
 
@@ -2299,19 +2605,23 @@ function render() {
     */
 
     document
-        .getElementById("stockNumber")
+        .getElementById(
+            "stockNumber"
+        )
         .textContent =
             data.stock;
 
 
     const packs =
         Math.floor(
-            data.stock / PACK_SIZE
+            data.stock /
+            PACK_SIZE
         );
 
 
     const loose =
-        data.stock % PACK_SIZE;
+        data.stock %
+        PACK_SIZE;
 
 
     let breakdown =
@@ -2327,13 +2637,15 @@ function render() {
 
 
     document
-        .getElementById("stockBreakdown")
+        .getElementById(
+            "stockBreakdown"
+        )
         .textContent =
             breakdown;
 
 
     /*
-       RESTOCK WARNING
+       RESTOCK
     */
 
     const warning =
@@ -2344,10 +2656,13 @@ function render() {
 
 
     if (
-        data.stock <= RESTOCK_LEVEL
+        data.stock <=
+        RESTOCK_LEVEL
     ) {
 
-        warning.classList.add("show");
+        warning.classList.add(
+            "show"
+        );
 
 
         document
@@ -2359,7 +2674,9 @@ function render() {
 
     } else {
 
-        warning.classList.remove("show");
+        warning.classList.remove(
+            "show"
+        );
 
     }
 
@@ -2380,6 +2697,7 @@ function render() {
     ) {
 
         list.innerHTML =
+
             `
             <div class="empty">
                 Nobody owes you anything yet. 🎉
@@ -2393,12 +2711,19 @@ function render() {
                 (a, b) => {
 
                     const balanceA =
-                        a.owed - a.paid;
+                        a.owed -
+                        a.paid;
+
 
                     const balanceB =
-                        b.owed - b.paid;
+                        b.owed -
+                        b.paid;
 
-                    return balanceB - balanceA;
+
+                    return (
+                        balanceB -
+                        balanceA
+                    );
 
                 }
             );
@@ -2406,119 +2731,123 @@ function render() {
 
         list.innerHTML =
             sorted
-                .map(person => {
+                .map(
+                    person => {
 
-                    const balance =
-                        person.owed -
-                        person.paid;
-
-
-                    const paid =
-                        balance <= 0;
+                        const balance =
+                            person.owed -
+                            person.paid;
 
 
-                    return `
+                        const paid =
+                            balance <= 0;
 
-                    <div class="debtor">
 
-                        <div class="debtor-top">
+                        return `
 
-                            <div class="debtor-name">
-                                ${escapeHtml(person.name)}
+                        <div class="debtor">
+
+                            <div class="debtor-top">
+
+                                <div class="debtor-name">
+                                    ${escapeHtml(person.name)}
+                                </div>
+
+                                <div class="
+                                    balance
+                                    ${paid ? "paid" : ""}
+                                ">
+
+                                    ${
+                                        paid
+                                        ?
+                                        "PAID ✓"
+                                        :
+                                        money(balance)
+                                    }
+
+                                </div>
+
                             </div>
 
-                            <div class="
-                                balance
-                                ${paid ? "paid" : ""}
-                            ">
+
+                            <div class="debtor-details">
+
+                                Took:
+                                <strong>
+                                    ${person.taken}
+                                </strong>
+                                cigarettes
+
+                                <br>
+
+                                Owes:
+                                <strong>
+                                    ${money(person.owed)}
+                                </strong>
+
+                                <br>
+
+                                Paid:
+                                <strong>
+                                    ${money(person.paid)}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="debtor-actions">
+
+                                <button
+                                    class="grey small"
+                                    onclick="openMoreModal(${person.id})"
+                                >
+                                    🚬 Took More
+                                </button>
+
 
                                 ${
                                     paid
-                                    ? "PAID ✓"
-                                    : money(balance)
+
+                                    ?
+
+                                    `
+                                    <button
+                                        class="green small"
+                                        disabled
+                                    >
+                                        ✓ Settled
+                                    </button>
+                                    `
+
+                                    :
+
+                                    `
+                                    <button
+                                        class="green small"
+                                        onclick="openPaymentModal(${person.id})"
+                                    >
+                                        💰 Paid
+                                    </button>
+                                    `
                                 }
+
+
+                                <button
+                                    class="red small"
+                                    onclick="deletePerson(${person.id})"
+                                >
+                                    Remove Person
+                                </button>
 
                             </div>
 
                         </div>
 
+                        `;
 
-                        <div class="debtor-details">
-
-                            Took:
-                            <strong>
-                                ${person.taken}
-                            </strong>
-                            cigarettes
-
-                            <br>
-
-                            Owes:
-                            <strong>
-                                ${money(person.owed)}
-                            </strong>
-
-                            <br>
-
-                            Paid:
-                            <strong>
-                                ${money(person.paid)}
-                            </strong>
-
-                        </div>
-
-
-                        <div class="debtor-actions">
-
-                            <button
-                                class="grey small"
-                                onclick="openMoreModal(${person.id})"
-                            >
-                                🚬 Took More
-                            </button>
-
-
-                            ${
-                                paid
-
-                                ?
-
-                                `
-                                <button
-                                    class="green small"
-                                    disabled
-                                >
-                                    ✓ Settled
-                                </button>
-                                `
-
-                                :
-
-                                `
-                                <button
-                                    class="green small"
-                                    onclick="openPaymentModal(${person.id})"
-                                >
-                                    💰 Paid
-                                </button>
-                                `
-                            }
-
-
-                            <button
-                                class="red small"
-                                onclick="deletePerson(${person.id})"
-                            >
-                                Remove Person
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    `;
-
-                })
+                    }
+                )
                 .join("");
 
     }
@@ -2537,56 +2866,69 @@ function render() {
     let debtorCount = 0;
 
 
-    data.people.forEach(person => {
+    data.people.forEach(
+        person => {
 
-        const balance =
-            person.owed -
-            person.paid;
-
-
-        totalOwed += balance;
-
-        totalPaid += person.paid;
-
-        totalTaken += person.taken;
+            const balance =
+                person.owed -
+                person.paid;
 
 
-        if (balance > 0) {
+            totalOwed +=
+                balance;
 
-            debtorCount++;
+
+            totalPaid +=
+                person.paid;
+
+
+            totalTaken +=
+                person.taken;
+
+
+            if (
+                balance > 0
+            ) {
+
+                debtorCount++;
+
+            }
 
         }
-
-    });
+    );
 
 
     document
-        .getElementById("totalOwed")
+        .getElementById(
+            "totalOwed"
+        )
         .textContent =
             money(totalOwed);
 
 
     document
-        .getElementById("totalPaid")
+        .getElementById(
+            "totalPaid"
+        )
         .textContent =
             money(totalPaid);
 
 
     document
-        .getElementById("totalTaken")
+        .getElementById(
+            "totalTaken"
+        )
         .textContent =
             totalTaken;
 
 
     document
-        .getElementById("debtorCount")
+        .getElementById(
+            "debtorCount"
+        )
         .textContent =
             debtorCount;
 
-
-    /*
-       HISTORY
-    */
 
     renderHistory();
 
@@ -2600,22 +2942,27 @@ function render() {
 function escapeHtml(text) {
 
     return String(text)
+
         .replace(
             /&/g,
             "&amp;"
         )
+
         .replace(
             /</g,
             "&lt;"
         )
+
         .replace(
             />/g,
             "&gt;"
         )
+
         .replace(
             /"/g,
             "&quot;"
         )
+
         .replace(
             /'/g,
             "&#039;"
@@ -2625,11 +2972,13 @@ function escapeHtml(text) {
 
 
 /* =====================================
-   MODAL BACKGROUND CLICKS
+   MODAL CLICKS
 ===================================== */
 
 document
-    .getElementById("paymentModal")
+    .getElementById(
+        "paymentModal"
+    )
     .addEventListener(
         "click",
         function(event) {
@@ -2647,7 +2996,9 @@ document
 
 
 document
-    .getElementById("moreModal")
+    .getElementById(
+        "moreModal"
+    )
     .addEventListener(
         "click",
         function(event) {
@@ -2665,7 +3016,9 @@ document
 
 
 document
-    .getElementById("stockTakeModal")
+    .getElementById(
+        "stockTakeModal"
+    )
     .addEventListener(
         "click",
         function(event) {
@@ -2683,7 +3036,9 @@ document
 
 
 document
-    .getElementById("removeStockModal")
+    .getElementById(
+        "removeStockModal"
+    )
     .addEventListener(
         "click",
         function(event) {
@@ -2701,7 +3056,9 @@ document
 
 
 document
-    .getElementById("historyModal")
+    .getElementById(
+        "historyModal"
+    )
     .addEventListener(
         "click",
         function(event) {
@@ -2726,7 +3083,9 @@ function resetEverything() {
 
     const confirmed =
         confirm(
-            "This will delete ALL stock, debtor information AND history. Continue?"
+
+            "This will delete ALL stock, debtor information and history.\n\nContinue?"
+
         );
 
 
