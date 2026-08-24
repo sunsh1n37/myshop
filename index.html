@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>iStolo</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f2ea;
+    color: #222;
+}
+
+header {
+    background: #111;
+    color: white;
+    text-align: center;
+    padding: 22px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+header p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    opacity: .7;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: 0 3px 14px rgba(0,0,0,.06);
+}
+
+h2 {
+    margin: 0 0 15px;
+    font-size: 19px;
+}
+
+/* =========================
+   STOCK
+========================= */
+
+.stock-card {
+    text-align: center;
+}
+
+.stock-title {
+    font-size: 15px;
+    color: #777;
+    margin-bottom: 4px;
+}
+
+.stock-number {
+    font-size: 58px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.stock-label {
+    color: #777;
+    font-size: 14px;
+    margin-top: 3px;
+}
+
+.stock-breakdown {
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.stock-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.stock-actions button {
+    width: 100%;
+}
+
+.restock-warning {
+    display: none;
+    margin-top: 15px;
+    padding: 13px;
+    border-radius: 12px;
+    background: #fff0f0;
+    border: 1px solid #ffcaca;
+    color: #c62828;
+    font-weight: bold;
+}
+
+.restock-warning.show {
+    display: block;
+}
+
+/* =========================
+   SUMMARY
+========================= */
+
+.summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat {
+    background: #f5f5f5;
+    border-radius: 13px;
+    padding: 15px;
+}
+
+.stat span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.stat strong {
+    font-size: 22px;
+}
+
+.stat.important {
+    background: #fff3e8;
+}
+
+/* =========================
+   FORMS
+========================= */
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 11px;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #111;
+    color: white;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+.full-button {
+    width: 100%;
+}
+
+.green {
+    background: #16803c;
+}
+
+.red {
+    background: #c62828;
+}
+
+.grey {
+    background: #555;
+}
+
+.light {
+    background: #eee;
+    color: #222;
+}
+
+.small {
+    padding: 10px;
+    font-size: 14px;
+}
+
+/* =========================
+   DEBTORS
+========================= */
+
+.debtor {
+    border: 1px solid #eee;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.debtor-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.debtor-name {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.balance {
+    font-size: 18px;
+    font-weight: bold;
+    color: #c62828;
+    white-space: nowrap;
+}
+
+.balance.paid {
+    color: #16803c;
+}
+
+.debtor-details {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-top: 8px;
+}
+
+.debtor-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.debtor-actions button:last-child {
+    grid-column: span 2;
+}
+
+.empty {
+    text-align: center;
+    color: #888;
+    padding: 15px 5px;
+    font-size: 14px;
+}
+
+/* =========================
+   MODALS
+========================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.6);
+    z-index: 100;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+.modal-box h2 {
+    margin-bottom: 8px;
+}
+
+.modal-info {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.cancel {
+    width: 100%;
+    background: #eee;
+    color: #222;
+    margin-top: 8px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>iStolo</h1>
+    <p>Stock. Debtors. Payments.</p>
+</header>
+
+<div class="container">
+
+    <!-- =====================
+         STOCK
+    ====================== -->
+
+    <div class="card stock-card">
+
+        <div class="stock-title">
+            🚬 CURRENT STOCK
+        </div>
+
+        <div
+            class="stock-number"
+            id="stockNumber"
+        >
+            0
+        </div>
+
+        <div class="stock-label">
+            cigarettes left
+        </div>
+
+        <div
+            class="stock-breakdown"
+            id="stockBreakdown"
+        >
+            0 packs
+        </div>
+
+        <div
+            class="restock-warning"
+            id="restockWarning"
+        >
+            🚨 RESTOCK
+            <br>
+            <span id="restockText"></span>
+        </div>
+
+        <div class="stock-actions">
+
+            <button
+                onclick="addPack()"
+            >
+                + Add Pack
+            </button>
+
+            <button
+                class="grey"
+                onclick="openRemoveStockModal()"
+            >
+                − Remove
+            </button>
+
+        </div>
+
+        <button
+            class="full-button light"
+            style="margin-top:8px;"
+            onclick="openStockTakeModal()"
+        >
+            📋 Stock Take
+        </button>
+
+    </div>
+
+
+    <!-- =====================
+         SUMMARY
+    ====================== -->
+
+    <div class="card">
+
+        <h2>💰 Money</h2>
+
+        <div class="summary">
+
+            <div class="stat important">
+
+                <span>
+                    Still owed
+                </span>
+
+                <strong id="totalOwed">
+                    R0.00
+                </strong>
+
+            </div>
+
+            <div class="stat">
+
+                <span>
+                    Collected
+                </span>
+
+                <strong id="totalPaid">
+                    R0.00
+                </strong>
+
+            </div>
+
+            <div class="stat">
+
+                <span>
+                    Cigarettes given
+                </span>
+
+                <strong id="totalTaken">
+                    0
+                </strong>
+
+            </div>
+
+            <div class="stat">
+
+                <span>
+                    People owing
+                </span>
+
+                <strong id="debtorCount">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================
+         RECORD SALE / CREDIT
+    ====================== -->
+
+    <div class="card">
+
+        <h2>🚬 Record Take</h2>
+
+        <label>
+            Who took them?
+        </label>
+
+        <input
+            type="text"
+            id="personName"
+            placeholder="e.g. Thandi"
+        >
+
+        <label>
+            How many cigarettes?
+        </label>
+
+        <input
+            type="number"
+            id="quantity"
+            min="1"
+            step="1"
+            placeholder="e.g. 5"
+        >
+
+        <button
+            class="full-button"
+            onclick="recordTake()"
+        >
+            Record Take
+        </button>
+
+        <p
+            style="
+                font-size:12px;
+                color:#888;
+                margin:10px 0 0;
+            "
+        >
+            R1.50 per cigarette
+        </p>
+
+    </div>
+
+
+    <!-- =====================
+         DEBTORS
+    ====================== -->
+
+    <div class="card">
+
+        <h2>👥 Debtors</h2>
+
+        <div id="debtorsList"></div>
+
+    </div>
+
+
+    <!-- =====================
+         RESET
+    ====================== -->
+
+    <div class="card">
+
+        <button
+            class="red full-button small"
+            onclick="resetEverything()"
+        >
+            Reset All Data
+        </button>
+
+    </div>
+
+</div>
+
+
+<footer>
+    iStolo • Personal use • Works offline
+</footer>
+
+
+<!-- =========================
+     PAYMENT MODAL
+========================= -->
+
+<div
+    class="modal"
+    id="paymentModal"
+>
+
+    <div class="modal-box">
+
+        <h2>💰 Record Payment</h2>
+
+        <div
+            class="modal-info"
+            id="paymentInfo"
+        ></div>
+
+        <label>
+            Amount paid
+        </label>
+
+        <input
+            type="number"
+            id="paymentAmount"
+            min="0"
+            step="0.01"
+            placeholder="e.g. 10"
+        >
+
+        <button
+            class="green full-button"
+            onclick="recordPayment()"
+        >
+            Record Payment
+        </button>
+
+        <button
+            class="cancel"
+            onclick="closePaymentModal()"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     MORE CIGARETTES MODAL
+========================= -->
+
+<div
+    class="modal"
+    id="moreModal"
+>
+
+    <div class="modal-box">
+
+        <h2>🚬 Took More</h2>
+
+        <div
+            class="modal-info"
+            id="moreInfo"
+        ></div>
+
+        <label>
+            How many more?
+        </label>
+
+        <input
+            type="number"
+            id="moreQuantity"
+            min="1"
+            step="1"
+            placeholder="e.g. 3"
+        >
+
+        <button
+            class="full-button"
+            onclick="recordMore()"
+        >
+            Record Take
+        </button>
+
+        <button
+            class="cancel"
+            onclick="closeMoreModal()"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     STOCK TAKE MODAL
+========================= -->
+
+<div
+    class="modal"
+    id="stockTakeModal"
+>
+
+    <div class="modal-box">
+
+        <h2>📋 Stock Take</h2>
+
+        <div class="modal-info">
+
+            The app currently says you have
+            <strong id="stockTakeCurrent">
+                0
+            </strong>
+            cigarettes.
+
+            <br><br>
+
+            Count the cigarettes you physically have
+            and enter the actual number.
+
+        </div>
+
+        <label>
+            Actual cigarettes in stock
+        </label>
+
+        <input
+            type="number"
+            id="actualStock"
+            min="0"
+            step="1"
+            placeholder="e.g. 43"
+        >
+
+        <button
+            class="full-button"
+            onclick="saveStockTake()"
+        >
+            Save Stock Take
+        </button>
+
+        <button
+            class="cancel"
+            onclick="closeStockTakeModal()"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     REMOVE STOCK MODAL
+========================= -->
+
+<div
+    class="modal"
+    id="removeStockModal"
+>
+
+    <div class="modal-box">
+
+        <h2>− Remove Stock</h2>
+
+        <div class="modal-info">
+            Use this when cigarettes leave your stock
+            but aren't being added to a debtor.
+        </div>
+
+        <label>
+            How many cigarettes?
+        </label>
+
+        <input
+            type="number"
+            id="removeQuantity"
+            min="1"
+            step="1"
+            placeholder="e.g. 2"
+        >
+
+        <button
+            class="grey full-button"
+            onclick="removeStock()"
+        >
+            Remove From Stock
+        </button>
+
+        <button
+            class="cancel"
+            onclick="closeRemoveStockModal()"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   FIXED SETTINGS
+===================================== */
+
+const PRICE = 1.50;
+
+const PACK_SIZE = 20;
+
+const RESTOCK_LEVEL = 20;
+
+
+/* =====================================
+   DATA
+===================================== */
+
+let data =
+    JSON.parse(
+        localStorage.getItem("personalIstolo")
+    ) ||
+    {
+        stock: 0,
+        people: []
+    };
+
+
+let selectedPersonId = null;
+
+
+/* =====================================
+   SAVE
+===================================== */
+
+function saveData() {
+
+    localStorage.setItem(
+        "personalIstolo",
+        JSON.stringify(data)
+    );
+
+}
+
+
+/* =====================================
+   MONEY
+===================================== */
+
+function money(amount) {
+
+    return "R" +
+        Number(amount).toFixed(2);
+
+}
+
+
+/* =====================================
+   ADD PACK
+===================================== */
+
+function addPack() {
+
+    data.stock += PACK_SIZE;
+
+    saveData();
+
+    render();
+
+}
+
+
+/* =====================================
+   RECORD TAKE
+===================================== */
+
+function recordTake() {
+
+    const name =
+        document
+            .getElementById("personName")
+            .value
+            .trim();
+
+    const quantity =
+        parseInt(
+            document
+                .getElementById("quantity")
+                .value
+        );
+
+
+    if (!name) {
+
+        alert(
+            "Enter the person's name."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        isNaN(quantity) ||
+        quantity <= 0
+    ) {
+
+        alert(
+            "Enter a valid quantity."
+        );
+
+        return;
+
+    }
+
+
+    /*
+       VERY IMPORTANT:
+
+       Nobody can take more cigarettes
+       than the actual stock available.
+    */
+
+    if (quantity > data.stock) {
+
+        alert(
+            `You only have ${data.stock} cigarettes left.`
+        );
+
+        return;
+
+    }
+
+
+    let person =
+        data.people.find(
+            p =>
+                p.name.toLowerCase() ===
+                name.toLowerCase()
+        );
+
+
+    if (!person) {
+
+        person = {
+
+            id: Date.now(),
+
+            name: name,
+
+            taken: 0,
+
+            owed: 0,
+
+            paid: 0
+
+        };
+
+        data.people.push(person);
+
+    }
+
+
+    /*
+       Add cigarettes to their account.
+    */
+
+    person.taken += quantity;
+
+    person.owed +=
+        quantity * PRICE;
+
+
+    /*
+       Remove cigarettes from physical stock.
+    */
+
+    data.stock -= quantity;
+
+
+    document
+        .getElementById("personName")
+        .value = "";
+
+    document
+        .getElementById("quantity")
+        .value = "";
+
+
+    saveData();
+
+    render();
+
+}
+
+
+/* =====================================
+   PAYMENT MODAL
+===================================== */
+
+function openPaymentModal(id) {
+
+    selectedPersonId = id;
+
+
+    const person =
+        data.people.find(
+            p => p.id === id
+        );
+
+
+    if (!person) return;
+
+
+    const balance =
+        person.owed -
+        person.paid;
+
+
+    document
+        .getElementById("paymentInfo")
+        .innerHTML =
+            `<strong>${escapeHtml(person.name)}</strong>
+             still owes
+             <strong>${money(balance)}</strong>.`;
+
+
+    document
+        .getElementById("paymentAmount")
+        .value = "";
+
+
+    document
+        .getElementById("paymentModal")
+        .style.display = "flex";
+
+}
+
+
+function closePaymentModal() {
+
+    document
+        .getElementById("paymentModal")
+        .style.display = "none";
+
+    selectedPersonId = null;
+
+}
+
+
+/* =====================================
+   RECORD PAYMENT
+===================================== */
+
+function recordPayment() {
+
+    const amount =
+        parseFloat(
+            document
+                .getElementById("paymentAmount")
+                .value
+        );
+
+
+    if (
+        isNaN(amount) ||
+        amount <= 0
+    ) {
+
+        alert(
+            "Enter a valid payment."
+        );
+
+        return;
+
+    }
+
+
+    const person =
+        data.people.find(
+            p => p.id === selectedPersonId
+        );
+
+
+    if (!person) return;
+
+
+    const balance =
+        person.owed -
+        person.paid;
+
+
+    if (amount > balance) {
+
+        alert(
+            "That is more than they owe."
+        );
+
+        return;
+
+    }
+
+
+    person.paid += amount;
+
+
+    saveData();
+
+    render();
+
+    closePaymentModal();
+
+}
+
+
+/* =====================================
+   MORE CIGARETTES
+===================================== */
+
+function openMoreModal(id) {
+
+    selectedPersonId = id;
+
+
+    const person =
+        data.people.find(
+            p => p.id === id
+        );
+
+
+    if (!person) return;
+
+
+    const balance =
+        person.owed -
+        person.paid;
+
+
+    document
+        .getElementById("moreInfo")
+        .innerHTML =
+            `<strong>${escapeHtml(person.name)}</strong>
+             currently owes
+             <strong>${money(balance)}</strong>.`;
+
+
+    document
+        .getElementById("moreQuantity")
+        .value = "";
+
+
+    document
+        .getElementById("moreModal")
+        .style.display = "flex";
+
+}
+
+
+function closeMoreModal() {
+
+    document
+        .getElementById("moreModal")
+        .style.display = "none";
+
+    selectedPersonId = null;
+
+}
+
+
+function recordMore() {
+
+    const quantity =
+        parseInt(
+            document
+                .getElementById("moreQuantity")
+                .value
+        );
+
+
+    if (
+        isNaN(quantity) ||
+        quantity <= 0
+    ) {
+
+        alert(
+            "Enter a valid quantity."
+        );
+
+        return;
+
+    }
+
+
+    if (quantity > data.stock) {
+
+        alert(
+            `You only have ${data.stock} cigarettes left.`
+        );
+
+        return;
+
+    }
+
+
+    const person =
+        data.people.find(
+            p => p.id === selectedPersonId
+        );
+
+
+    if (!person) return;
+
+
+    person.taken += quantity;
+
+    person.owed +=
+        quantity * PRICE;
+
+
+    data.stock -= quantity;
+
+
+    saveData();
+
+    render();
+
+    closeMoreModal();
+
+}
+
+
+/* =====================================
+   STOCK TAKE
+===================================== */
+
+function openStockTakeModal() {
+
+    document
+        .getElementById("stockTakeCurrent")
+        .textContent =
+            data.stock;
+
+
+    document
+        .getElementById("actualStock")
+        .value = data.stock;
+
+
+    document
+        .getElementById("stockTakeModal")
+        .style.display = "flex";
+
+}
+
+
+function closeStockTakeModal() {
+
+    document
+        .getElementById("stockTakeModal")
+        .style.display = "none";
+
+}
+
+
+function saveStockTake() {
+
+    const actual =
+        parseInt(
+            document
+                .getElementById("actualStock")
+                .value
+        );
+
+
+    if (
+        isNaN(actual) ||
+        actual < 0
+    ) {
+
+        alert(
+            "Enter a valid stock number."
+        );
+
+        return;
+
+    }
+
+
+    data.stock = actual;
+
+
+    saveData();
+
+    render();
+
+    closeStockTakeModal();
+
+}
+
+
+/* =====================================
+   REMOVE STOCK
+===================================== */
+
+function openRemoveStockModal() {
+
+    document
+        .getElementById("removeQuantity")
+        .value = "";
+
+
+    document
+        .getElementById("removeStockModal")
+        .style.display = "flex";
+
+}
+
+
+function closeRemoveStockModal() {
+
+    document
+        .getElementById("removeStockModal")
+        .style.display = "none";
+
+}
+
+
+function removeStock() {
+
+    const quantity =
+        parseInt(
+            document
+                .getElementById("removeQuantity")
+                .value
+        );
+
+
+    if (
+        isNaN(quantity) ||
+        quantity <= 0
+    ) {
+
+        alert(
+            "Enter a valid quantity."
+        );
+
+        return;
+
+    }
+
+
+    if (quantity > data.stock) {
+
+        alert(
+            `You only have ${data.stock} cigarettes left.`
+        );
+
+        return;
+
+    }
+
+
+    data.stock -= quantity;
+
+
+    saveData();
+
+    render();
+
+    closeRemoveStockModal();
+
+}
+
+
+/* =====================================
+   DELETE PERSON
+===================================== */
+
+function deletePerson(id) {
+
+    const person =
+        data.people.find(
+            p => p.id === id
+        );
+
+
+    if (!person) return;
+
+
+    const confirmed =
+        confirm(
+            `Remove ${person.name} from your debtor list?`
+        );
+
+
+    if (!confirmed) return;
+
+
+    data.people =
+        data.people.filter(
+            p => p.id !== id
+        );
+
+
+    saveData();
+
+    render();
+
+}
+
+
+/* =====================================
+   RENDER
+===================================== */
+
+function render() {
+
+    /*
+       STOCK
+    */
+
+    document
+        .getElementById("stockNumber")
+        .textContent =
+            data.stock;
+
+
+    const packs =
+        Math.floor(
+            data.stock / PACK_SIZE
+        );
+
+
+    const loose =
+        data.stock % PACK_SIZE;
+
+
+    let breakdown =
+        `${packs} pack${packs === 1 ? "" : "s"}`;
+
+
+    if (loose > 0) {
+
+        breakdown +=
+            ` + ${loose} loose`;
+
+    }
+
+
+    document
+        .getElementById("stockBreakdown")
+        .textContent =
+            breakdown;
+
+
+    /*
+       RESTOCK WARNING
+    */
+
+    const warning =
+        document
+            .getElementById("restockWarning");
+
+
+    if (
+        data.stock <= RESTOCK_LEVEL
+    ) {
+
+        warning.classList.add("show");
+
+
+        document
+            .getElementById("restockText")
+            .textContent =
+                `Only ${data.stock} cigarette${data.stock === 1 ? "" : "s"} left — time to restock.`;
+
+    } else {
+
+        warning.classList.remove("show");
+
+    }
+
+
+    /*
+       DEBTORS
+    */
+
+    const list =
+        document
+            .getElementById("debtorsList");
+
+
+    if (data.people.length === 0) {
+
+        list.innerHTML =
+            `
+            <div class="empty">
+                Nobody owes you anything yet. 🎉
+            </div>
+            `;
+
+    } else {
+
+        /*
+           Highest outstanding balance first.
+        */
+
+        const sorted =
+            [...data.people].sort(
+                (a, b) => {
+
+                    const balanceA =
+                        a.owed - a.paid;
+
+                    const balanceB =
+                        b.owed - b.paid;
+
+                    return balanceB - balanceA;
+
+                }
+            );
+
+
+        list.innerHTML =
+            sorted
+                .map(person => {
+
+                    const balance =
+                        person.owed -
+                        person.paid;
+
+
+                    const paid =
+                        balance <= 0;
+
+
+                    return `
+
+                    <div class="debtor">
+
+                        <div class="debtor-top">
+
+                            <div class="debtor-name">
+                                ${escapeHtml(person.name)}
+                            </div>
+
+                            <div class="
+                                balance
+                                ${paid ? "paid" : ""}
+                            ">
+
+                                ${
+                                    paid
+                                    ? "PAID ✓"
+                                    : money(balance)
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="debtor-details">
+
+                            Took:
+                            <strong>
+                                ${person.taken}
+                            </strong>
+                            cigarettes
+
+                            <br>
+
+                            Owes:
+                            <strong>
+                                ${money(person.owed)}
+                            </strong>
+
+                            <br>
+
+                            Paid:
+                            <strong>
+                                ${money(person.paid)}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="debtor-actions">
+
+                            <button
+                                class="grey small"
+                                onclick="openMoreModal(${person.id})"
+                            >
+                                🚬 Took More
+                            </button>
+
+
+                            ${
+                                paid
+
+                                ?
+
+                                `
+                                <button
+                                    class="green small"
+                                    disabled
+                                >
+                                    ✓ Settled
+                                </button>
+                                `
+
+                                :
+
+                                `
+                                <button
+                                    class="green small"
+                                    onclick="openPaymentModal(${person.id})"
+                                >
+                                    💰 Paid
+                                </button>
+                                `
+                            }
+
+
+                            <button
+                                class="red small"
+                                onclick="deletePerson(${person.id})"
+                            >
+                                Remove Person
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    `;
+
+                })
+                .join("");
+
+    }
+
+
+    /*
+       SUMMARY
+    */
+
+    let totalOwed = 0;
+
+    let totalPaid = 0;
+
+    let totalTaken = 0;
+
+    let debtorCount = 0;
+
+
+    data.people.forEach(person => {
+
+        const balance =
+            person.owed -
+            person.paid;
+
+
+        totalOwed += balance;
+
+        totalPaid += person.paid;
+
+        totalTaken += person.taken;
+
+
+        if (balance > 0) {
+
+            debtorCount++;
+
+        }
+
+    });
+
+
+    document
+        .getElementById("totalOwed")
+        .textContent =
+            money(totalOwed);
+
+
+    document
+        .getElementById("totalPaid")
+        .textContent =
+            money(totalPaid);
+
+
+    document
+        .getElementById("totalTaken")
+        .textContent =
+            totalTaken;
+
+
+    document
+        .getElementById("debtorCount")
+        .textContent =
+            debtorCount;
+
+}
+
+
+/* =====================================
+   ESCAPE HTML
+===================================== */
+
+function escapeHtml(text) {
+
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+/* =====================================
+   MODAL BACKGROUND CLICKS
+===================================== */
+
+document
+    .getElementById("paymentModal")
+    .addEventListener(
+        "click",
+        function(event) {
+
+            if (event.target === this) {
+
+                closePaymentModal();
+
+            }
+
+        }
+    );
+
+
+document
+    .getElementById("moreModal")
+    .addEventListener(
+        "click",
+        function(event) {
+
+            if (event.target === this) {
+
+                closeMoreModal();
+
+            }
+
+        }
+    );
+
+
+document
+    .getElementById("stockTakeModal")
+    .addEventListener(
+        "click",
+        function(event) {
+
+            if (event.target === this) {
+
+                closeStockTakeModal();
+
+            }
+
+        }
+    );
+
+
+document
+    .getElementById("removeStockModal")
+    .addEventListener(
+        "click",
+        function(event) {
+
+            if (event.target === this) {
+
+                closeRemoveStockModal();
+
+            }
+
+        }
+    );
+
+
+/* =====================================
+   RESET
+===================================== */
+
+function resetEverything() {
+
+    const confirmed =
+        confirm(
+            "This will delete ALL stock and debtor information. Continue?"
+        );
+
+
+    if (!confirmed) return;
+
+
+    localStorage.removeItem(
+        "personalIstolo"
+    );
+
+
+    data = {
+
+        stock: 0,
+
+        people: []
+
+    };
+
+
+    render();
+
+}
+
+
+/* =====================================
+   START
+===================================== */
+
+render();
+
+</script>
+
+</body>
+</html>
